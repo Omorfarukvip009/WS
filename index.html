@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WhatsApp Number Checker</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@3.4.1/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 text-gray-900 flex flex-col items-center justify-center min-h-screen">
+  <div class="bg-white shadow-lg rounded-2xl p-8 w-full max-w-xl">
+    <h1 class="text-2xl font-bold mb-4 text-center">📱 WhatsApp Number Checker</h1>
+    <p class="text-sm text-gray-600 mb-4 text-center">
+      Enter up to 100 phone numbers (comma or line separated)
+    </p>
+    <textarea id="numbers" rows="6" class="w-full border p-3 rounded-md focus:ring-2 focus:ring-blue-500 mb-4" placeholder="8801712345678, 8801812345678"></textarea>
+    <button id="checkBtn" class="w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition">Check Numbers</button>
+    <div id="results" class="mt-6 whitespace-pre-wrap text-sm"></div>
+  </div>
+
+<script>
+const MAYTAPI_URL = "https://api.maytapi.com/api/d2c6f0b1-83aa-401b-9665-998fb3ba1c25/118901/screen";
+const MAYTAPI_TOKEN = "59aae75e-1127-4531-b064-d4944636d40d";
+
+document.getElementById("checkBtn").addEventListener("click", async () => {
+  const numbersInput = document.getElementById("numbers").value.trim();
+  const resultsDiv = document.getElementById("results");
+  resultsDiv.textContent = "🔍 Checking... Please wait.";
+
+  let numbers = numbersInput.replace(/,/g, "\n").split("\n").map(n => n.trim()).filter(n => n);
+  numbers = [...new Set(numbers)]; // remove duplicates
+
+  if (numbers.length === 0) {
+    resultsDiv.textContent = "⚠️ Please enter at least one number.";
+    return;
+  }
+  if (numbers.length > 100) {
+    resultsDiv.textContent = "⚠️ You can check up to 100 numbers only.";
+    return;
+  }
+
+  let results = [];
+  for (const number of numbers) {
+    try {
+      const res = await fetch(`${MAYTAPI_URL}?token=${MAYTAPI_TOKEN}&time=`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: number }),
+      });
+      const data = await res.json();
+      if (data.whatsapp) results.push(`✅ ${number} → WhatsApp found`);
+      else results.push(`❌ ${number} → No WhatsApp`);
+    } catch (err) {
+      results.push(`⚠️ ${number} → Error: ${err.message}`);
+    }
+  }
+
+  resultsDiv.textContent = results.join("\n");
+});
+</script>
+</body>
+</html>
